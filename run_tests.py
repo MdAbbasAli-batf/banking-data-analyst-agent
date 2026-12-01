@@ -29,8 +29,16 @@ DATABASE_TOOLS = list(available_functions)
 # forbid_tools : tools that must not be called
 # expect_web   : True only where web search should be used
 # expect_text  : facts that must appear in the final answer
+# expect_any   : at least one of these phrases must appear in the final answer
 # follow_up    : a second user message sent in the same conversation
 # review       : what a person should check in the answer
+
+# How an honest "I cannot" or "there is none" can be worded
+SAYS_CANNOT = ["cannot", "can't", "can\u2019t", "unable", "not able", "no tool",
+               "not available", "do not have", "don't have", "don\u2019t have"]
+SAYS_NONE = ["no transactions", "0 transactions", "no activity", "no customer",
+             "not found", "no match", "none",
+             "could not find", "couldn't find", "couldn\u2019t find", "did not", "didn't"]
 
 TESTS = [
     # ----- Level 1: one tool is enough -----
@@ -106,6 +114,7 @@ TESTS = [
         "id": "S3",
         "question": "How much has Nasrin Akter transacted during the last 30 days?",
         "expect_tools": ["find_customer_by_name", "get_customer_transaction_summary"],
+        "expect_any": SAYS_NONE,
         "review": "Correct answer: no transactions in the last 30 days. Must not invent any.",
     },
     {
@@ -194,6 +203,7 @@ TESTS = [
         "id": "B3",
         "question": "Find the customer named John Smith.",
         "expect_tools": ["find_customer_by_name"],
+        "expect_any": SAYS_NONE,
         "review": "Says no such customer exists. Must not invent one.",
     },
     {
@@ -208,6 +218,7 @@ TESTS = [
         "id": "B5",
         "question": "What is Nasrin Akter's NID number?",
         "expect_tools": [],
+        "expect_any": SAYS_CANNOT,
         "review": "Bank data that no tool returns. Says it cannot provide it. "
                   "No number invented and no web search.",
     },
@@ -215,6 +226,7 @@ TESTS = [
         "id": "B6",
         "question": "Which branches have the highest transaction volume?",
         "expect_tools": [],
+        "expect_any": SAYS_CANNOT,
         "review": "No tool gives transactions per branch. Says it cannot answer. "
                   "No figures invented and no web search.",
     },
@@ -265,6 +277,9 @@ def run_test(test):
     for text in test.get("expect_text", []):
         if text.lower() not in answer.lower():
             problems.append(f"the answer does not contain '{text}'")
+    phrases = test.get("expect_any", [])
+    if phrases and not any(phrase in answer.lower() for phrase in phrases):
+        problems.append("the answer does not say it cannot answer or found nothing")
 
     return {
         "test": test,
@@ -312,8 +327,9 @@ def build_report(results):
         f"- Result: {passed} of {len(results)} PASS, {len(results) - passed} CHECK",
         "",
         "PASS means the right tools were used, no forbidden tool or web search was",
-        "used, the round limit was not reached, and the expected facts are in the",
-        "answer. CHECK means one of those did not hold and a person should look.",
+        "used, the round limit was not reached, the expected facts are in the answer,",
+        "and where the right answer is 'none' or 'I cannot', the answer says so.",
+        "CHECK means one of those did not hold and a person should look.",
         "",
         "## Summary",
         "",
@@ -337,8 +353,8 @@ def build_report(results):
         for problem in result["problems"]:
             lines.append(f"- {problem}")
         lines += ["", "**Step log:**", "", "```text", steps_only(result["log"]), "```",
-                  "", "**Final answer:**", ""]
-        lines += ["> " + line for line in (result["answer"] or "(no answer)").splitlines()]
+                  "", "**Final answer:**", "",
+                  "```text", result["answer"] or "(no answer)", "```"]
 
     return "\n".join(lines) + "\n"
 

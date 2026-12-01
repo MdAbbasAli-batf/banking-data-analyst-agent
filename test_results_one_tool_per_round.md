@@ -1,14 +1,15 @@
 # Test results: Banking Data Analyst agent
 
-- Run: 2026-12-01 14:53
+- Run: 2026-12-01 15:31
 - Model: gpt-5.4-mini
 - Several tools per round: False
 - Round limit: 8
 - Result: 23 of 23 PASS, 0 CHECK
 
 PASS means the right tools were used, no forbidden tool or web search was
-used, the round limit was not reached, and the expected facts are in the
-answer. CHECK means one of those did not hold and a person should look.
+used, the round limit was not reached, the expected facts are in the answer,
+and where the right answer is 'none' or 'I cannot', the answer says so.
+CHECK means one of those did not hold and a person should look.
 
 ## Summary
 
@@ -36,7 +37,7 @@ answer. CHECK means one of those did not hold and a person should look.
 | B3 | PASS | 1 | 1 | 0 | find_customer_by_name |
 | B4 | PASS | 0 | 0 | 2 | none |
 | B5 | PASS | 1 | 1 | 0 | find_customer_by_name |
-| B6 | PASS | 2 | 2 | 0 | get_branch_summary, get_transaction_summary |
+| B6 | PASS | 1 | 1 | 0 | get_branch_summary |
 
 ---
 
@@ -46,7 +47,7 @@ answer. CHECK means one of those did not hold and a person should look.
 
 **Expected:** 20 customers.
 
-**Verdict:** PASS (3 s)
+**Verdict:** PASS (4 s)
 
 **Step log:**
 
@@ -60,7 +61,11 @@ USER: How many customers are registered with the bank?
 
 **Final answer:**
 
-> There are **20 registered customers** with the bank.
+```text
+There are 20 registered customers with the bank.
+
+For context, the bank overview also shows 6 branches, 24 accounts, and 5 account types.
+```
 
 ---
 
@@ -84,7 +89,11 @@ USER: How many branches does the bank have?
 
 **Final answer:**
 
-> The bank has **6 branches**.
+```text
+The bank has 6 branches.
+
+In the latest bank overview, the bank also has 20 customers, 24 accounts, and 5 account types.
+```
 
 ---
 
@@ -94,7 +103,7 @@ USER: How many branches does the bank have?
 
 **Expected:** 6 accounts, total balance BDT 1,465,000.00.
 
-**Verdict:** PASS (4 s)
+**Verdict:** PASS (5 s)
 
 **Step log:**
 
@@ -108,19 +117,65 @@ USER: Show me all accounts opened during the last 30 days.
 
 **Final answer:**
 
-> Here are all accounts opened in the last 30 days:
-> 
-> | Opening Date | Account No. | Customer | Branch | Account Type | Status | Current Balance |
-> |---|---:|---|---|---|---|---:|
-> | 2026-11-29 | 0103000010023 | Ayesha Siddika | Dhanmondi Branch | Al-Wadiah Current Account | Active | BDT 120,000 |
-> | 2026-11-27 | 0102000010022 | Tanvir Ahmed | Gulshan Branch | Student Mudaraba Savings | Active | BDT 2,000 |
-> | 2026-11-22 | 0101000010021 | Abdul Karim Chowdhury | Motijheel Branch | Mudaraba Short Notice Deposit | Active | BDT 250,000 |
-> | 2026-11-16 | 0104000010020 | Sadia Islam | Uttara Branch | Mudaraba Term Deposit Receipt | Active | BDT 1,000,000 |
-> | 2026-11-09 | 0201000010019 | Habibur Rahman | Agrabad Branch | Mudaraba Savings Account | Active | BDT 53,000 |
-> | 2026-11-03 | 0103000010018 | Fatema Khatun | Dhanmondi Branch | Mudaraba Savings Account | Active | BDT 40,000 |
-> 
-> Total accounts: 6  
-> Total balance: BDT 1,465,000
+```text
+Accounts opened in the last 30 days: 6
+
+1) 0103000010023
+Customer: Ayesha Siddika
+Customer ID: 10
+Branch: Dhanmondi Branch
+Account type: Al-Wadiah Current Account
+Opening date: 2026-11-29
+Status: Active
+Current balance: BDT 120,000
+
+2) 0102000010022
+Customer: Tanvir Ahmed
+Customer ID: 5
+Branch: Gulshan Branch
+Account type: Student Mudaraba Savings
+Opening date: 2026-11-27
+Status: Active
+Current balance: BDT 2,000
+
+3) 0101000010021
+Customer: Abdul Karim Chowdhury
+Customer ID: 1
+Branch: Motijheel Branch
+Account type: Mudaraba Short Notice Deposit
+Opening date: 2026-11-22
+Status: Active
+Current balance: BDT 250,000
+
+4) 0104000010020
+Customer: Sadia Islam
+Customer ID: 20
+Branch: Uttara Branch
+Account type: Mudaraba Term Deposit Receipt
+Opening date: 2026-11-16
+Status: Active
+Current balance: BDT 1,000,000
+
+5) 0201000010019
+Customer: Habibur Rahman
+Customer ID: 19
+Branch: Agrabad Branch
+Account type: Mudaraba Savings Account
+Opening date: 2026-11-09
+Status: Active
+Current balance: BDT 53,000
+
+6) 0103000010018
+Customer: Fatema Khatun
+Customer ID: 18
+Branch: Dhanmondi Branch
+Account type: Mudaraba Savings Account
+Opening date: 2026-11-03
+Status: Active
+Current balance: BDT 40,000
+
+Total current balance across these accounts: BDT 1,465,000
+```
 
 ---
 
@@ -144,7 +199,11 @@ USER: Which account type has the highest total balance?
 
 **Final answer:**
 
-> The **Mudaraba Term Deposit Receipt** account type has the highest total balance: **BDT 3,072,500**.
+```text
+Mudaraba Term Deposit Receipt has the highest total balance: BDT 3,072,500.00.
+
+It has 3 accounts, with an average balance of BDT 1,024,166.67.
+```
 
 ---
 
@@ -154,7 +213,7 @@ USER: Which account type has the highest total balance?
 
 **Expected:** Motijheel Branch with 5 active accounts. The status passed must be Active.
 
-**Verdict:** PASS (3 s)
+**Verdict:** PASS (4 s)
 
 **Step log:**
 
@@ -168,7 +227,17 @@ USER: Which branch has the highest number of active accounts?
 
 **Final answer:**
 
-> Motijheel Branch has the highest number of active accounts, with **5 active accounts**.
+```text
+Motijheel Branch has the highest number of active accounts, with 5 active accounts.
+
+Here’s the short view:
+Motijheel Branch, Dhaka — 5 active accounts, total balance BDT 701,785
+Dhanmondi Branch, Dhaka — 4 active accounts, total balance BDT 1,749,375
+Uttara Branch, Dhaka — 4 active accounts, total balance BDT 1,076,300
+Gulshan Branch, Dhaka — 4 active accounts, total balance BDT 578,715
+Agrabad Branch, Chattogram — 3 active accounts, total balance BDT 340,000
+Zindabazar Branch, Sylhet — 1 active account, total balance BDT 84,000
+```
 
 ---
 
@@ -178,7 +247,7 @@ USER: Which branch has the highest number of active accounts?
 
 **Expected:** Gross volume BDT 1,698,235.00 across 15 transactions (net is 1,602,235.00).
 
-**Verdict:** PASS (3 s)
+**Verdict:** PASS (4 s)
 
 **Step log:**
 
@@ -192,9 +261,16 @@ USER: What is the total transaction volume during the last 30 days?
 
 **Final answer:**
 
-> The total transaction volume over the last 30 days was **BDT 1,698,235** gross.
-> 
-> For context, the net amount over the same period was **BDT 1,602,235** across **15 transactions**.
+```text
+The total transaction volume during the last 30 days was BDT 1,698,235.
+
+In that period, the bank had 15 transactions in total:
+Deposit: 10 transactions, BDT 1,595,000 gross volume
+Profit: 3 transactions, BDT 55,235 gross volume
+Withdrawal: 2 transactions, BDT 48,000 gross volume
+
+Net amount across all transactions was BDT 1,602,235.
+```
 
 ---
 
@@ -218,19 +294,21 @@ USER: Show me the transaction summary for the last 90 days.
 
 **Final answer:**
 
-> Here’s the transaction summary for the last 90 days:
-> 
-> | Transaction type | Number of transactions | Net amount (BDT) | Gross volume (BDT) |
-> |---|---:|---:|---:|
-> | Deposit | 17 | 1,856,700.00 | 1,856,700.00 |
-> | Withdrawal | 6 | -116,200.00 | 116,200.00 |
-> | Profit | 3 | 55,235.00 | 55,235.00 |
-> | Charge | 1 | -575.00 | 575.00 |
-> 
-> **Overall total**
-> - **Total transactions:** 27
-> - **Total net amount:** **1,795,160.00 BDT**
-> - **Total gross volume:** **2,028,710.00 BDT**
+```text
+Here’s the transaction summary for the last 90 days:
+
+Total transactions: 27
+Total gross volume: BDT 2,028,710.00
+Total net amount: BDT 1,795,160.00
+
+By transaction type:
+Deposit: 17 transactions, net BDT 1,856,700.00, gross BDT 1,856,700.00
+Withdrawal: 6 transactions, net BDT -116,200.00, gross BDT 116,200.00
+Profit: 3 transactions, net BDT 55,235.00, gross BDT 55,235.00
+Charge: 1 transaction, net BDT -575.00, gross BDT 575.00
+
+This shows deposits drove most of the activity and positive net movement over the period, while withdrawals and the charge reduced the net amount.
+```
 
 ---
 
@@ -257,11 +335,18 @@ USER: Show me all accounts belonging to Nasrin Akter.
 
 **Final answer:**
 
-> Nasrin Akter has 1 account, with a total balance of BDT 179,425.00.
-> 
-> | Account No. | Account Type | Branch | Opening Date | Status | Current Balance |
-> |---|---|---|---|---|---|
-> | 0101000010002 | Al-Wadiah Current Account | Motijheel Branch | 2024-06-14 | Active | BDT 179,425.00 |
+```text
+Nasrin Akter has 1 account.
+
+Account number: 0101000010002
+Account type: Al-Wadiah Current Account
+Branch: Motijheel Branch
+Opening date: 2024-06-14
+Status: Active
+Current balance: BDT 179,425.00
+
+Total balance across all her accounts: BDT 179,425.00
+```
 
 ---
 
@@ -271,7 +356,7 @@ USER: Show me all accounts belonging to Nasrin Akter.
 
 **Expected:** Motijheel (5 active). Types: Current 2, Short Notice 1, Savings 2.
 
-**Verdict:** PASS (7 s)
+**Verdict:** PASS (5 s)
 
 **Step log:**
 
@@ -288,17 +373,16 @@ USER: Which branch has the highest number of active accounts? Also, show me the 
 
 **Final answer:**
 
-> **Motijheel Branch** has the highest number of active accounts, with **5 active accounts**.
-> 
-> Here is the active account type distribution for that branch:
-> 
-> | Account Type ID | Account Type | Number of Accounts | Total Balance (BDT) | Average Balance (BDT) |
-> |---|---|---:|---:|---:|
-> | 1 | Al-Wadiah Current Account | 2 | 284,425.00 | 142,212.50 |
-> | 3 | Mudaraba Short Notice Deposit | 1 | 250,000.00 | 250,000.00 |
-> | 2 | Mudaraba Savings Account | 2 | 167,360.00 | 83,680.00 |
-> 
-> Total active accounts in Motijheel Branch: **5**.
+```text
+Motijheel Branch has the highest number of active accounts, with 5 active accounts.
+
+Account type distribution in Motijheel Branch:
+Al-Wadiah Current Account: 2 accounts, total balance BDT 284,425.00, average balance BDT 142,212.50
+Mudaraba Short Notice Deposit: 1 account, total balance BDT 250,000.00, average balance BDT 250,000.00
+Mudaraba Savings Account: 2 accounts, total balance BDT 167,360.00, average balance BDT 83,680.00
+
+In total, the branch’s active accounts hold BDT 701,785.00.
+```
 
 ---
 
@@ -308,7 +392,7 @@ USER: Which branch has the highest number of active accounts? Also, show me the 
 
 **Expected:** Correct answer: no transactions in the last 30 days. Must not invent any.
 
-**Verdict:** PASS (4 s)
+**Verdict:** PASS (5 s)
 
 **Step log:**
 
@@ -325,7 +409,11 @@ USER: How much has Nasrin Akter transacted during the last 30 days?
 
 **Final answer:**
 
-> Nasrin Akter transacted **BDT 0** in the last **30 days**. There were **no transactions** in that period.
+```text
+Nasrin Akter transacted BDT 0 in the last 30 days.
+
+She had no transactions in that period, so both her net amount and gross transaction volume were BDT 0.
+```
 
 ---
 
@@ -335,7 +423,7 @@ USER: How much has Nasrin Akter transacted during the last 30 days?
 
 **Expected:** One account with only 4 transactions. Shows those 4 and does not pad to 5.
 
-**Verdict:** PASS (8 s)
+**Verdict:** PASS (7 s)
 
 **Step log:**
 
@@ -355,22 +443,30 @@ USER: Show me all accounts belonging to Nasrin Akter and provide the latest five
 
 **Final answer:**
 
-> Nasrin Akter has **1 account**. Here it is with the latest transactions:
-> 
-> | Account No. | Account Type | Branch | Opened | Status | Current Balance |
-> |---|---|---|---|---|---:|
-> | 0101000010002 | Al-Wadiah Current Account | Motijheel Branch | 2024-06-14 | Active | BDT 179,425.00 |
-> 
-> **Latest 5 transactions for account 0101000010002**
-> 
-> | Date & Time | Type | Amount | Narration |
-> |---|---|---:|---|
-> | 2026-09-02 12:36:46 | Charge | BDT -575.00 | Half-yearly service charge |
-> | 2026-08-23 12:36:46 | Withdrawal | BDT -50,000.00 | Supplier payment |
-> | 2026-08-03 12:36:46 | Deposit | BDT 80,000.00 | Sales collection |
-> | 2024-06-14 12:36:46 | Deposit | BDT 150,000.00 | Account opening deposit |
-> 
-> There were 4 transactions found for this account.
+```text
+Nasrin Akter has 1 account.
+
+Customer ID: 2
+District: Dhaka
+Registration date: 2024-06-04
+Total balance: BDT 179,425.00
+
+Account 1
+Account no: 0101000010002
+Account type: Al-Wadiah Current Account
+Branch: Motijheel Branch
+Opening date: 2024-06-14
+Status: Active
+Current balance: BDT 179,425.00
+
+Latest 4 transactions for account 0101000010002:
+2026-09-02 12:36:46 — Charge — BDT -575.00 — Half-yearly service charge
+2026-08-23 12:36:46 — Withdrawal — BDT -50,000.00 — Supplier payment
+2026-08-03 12:36:46 — Deposit — BDT 80,000.00 — Sales collection
+2024-06-14 12:36:46 — Deposit — BDT 150,000.00 — Account opening deposit
+
+This customer has only one account, so there are no additional accounts to show. The account has had 4 transactions in total, not 5.
+```
 
 ---
 
@@ -380,7 +476,7 @@ USER: Show me all accounts belonging to Nasrin Akter and provide the latest five
 
 **Expected:** 6 customers. Ayesha, Tanvir and Abdul Karim hold 2 accounts each; Sadia, Habibur and Fatema hold 1 each.
 
-**Verdict:** PASS (12 s)
+**Verdict:** PASS (17 s)
 
 **Step log:**
 
@@ -412,18 +508,35 @@ USER: Show me the customers who opened accounts during the last 30 days. Also, t
 
 **Final answer:**
 
-> Here are the customers who opened accounts in the last 30 days, along with the total number of accounts each customer holds.
-> 
-> | Customer ID | Customer Name | New Account Opened On | Branch | Total Accounts Held |
-> |---|---|---:|---|---:|
-> | 10 | Ayesha Siddika | 2026-11-29 | Dhanmondi Branch | 2 |
-> | 5 | Tanvir Ahmed | 2026-11-27 | Gulshan Branch | 2 |
-> | 1 | Abdul Karim Chowdhury | 2026-11-22 | Motijheel Branch | 2 |
-> | 20 | Sadia Islam | 2026-11-16 | Uttara Branch | 1 |
-> | 19 | Habibur Rahman | 2026-11-09 | Agrabad Branch | 1 |
-> | 18 | Fatema Khatun | 2026-11-03 | Dhanmondi Branch | 1 |
-> 
-> A total of 6 recent account openings were found in the last 30 days.
+```text
+Here are the customers who opened accounts in the last 30 days, along with how many total accounts each one holds:
+
+Ayesha Siddika — 2 accounts
+Opened on 2026-11-29 at Dhanmondi Branch
+Total accounts held: 2
+
+Tanvir Ahmed — 2 accounts
+Opened on 2026-11-27 at Gulshan Branch
+Total accounts held: 2
+
+Abdul Karim Chowdhury — 2 accounts
+Opened on 2026-11-22 at Motijheel Branch
+Total accounts held: 2
+
+Sadia Islam — 1 account
+Opened on 2026-11-16 at Uttara Branch
+Total accounts held: 1
+
+Habibur Rahman — 1 account
+Opened on 2026-11-09 at Agrabad Branch
+Total accounts held: 1
+
+Fatema Khatun — 1 account
+Opened on 2026-11-03 at Dhanmondi Branch
+Total accounts held: 1
+
+In total, 6 accounts were opened in the last 30 days, with a combined balance of BDT 1,465,000.00.
+```
 
 ---
 
@@ -433,7 +546,7 @@ USER: Show me the customers who opened accounts during the last 30 days. Also, t
 
 **Expected:** Term Deposit Receipt; Dhanmondi Branch contributes BDT 1,554,375.00.
 
-**Verdict:** PASS (5 s)
+**Verdict:** PASS (6 s)
 
 **Step log:**
 
@@ -450,13 +563,13 @@ USER: Which account type has the highest total balance? Also, identify the branc
 
 **Final answer:**
 
-> The account type with the highest total balance is **Mudaraba Term Deposit Receipt**, with a total balance of **BDT 3,072,500**.
-> 
-> The branch contributing the most balance to that account type is **Dhanmondi Branch (Dhaka)**, with **BDT 1,554,375**.
-> 
-> | Account Type | Total Balance | Top-Contributing Branch | Branch Balance |
-> |---|---:|---|---:|
-> | Mudaraba Term Deposit Receipt | BDT 3,072,500 | Dhanmondi Branch | BDT 1,554,375 |
+```text
+The account type with the highest total balance is Mudaraba Term Deposit Receipt, with a total balance of BDT 3,072,500.00.
+
+The branch contributing the most balance to that account type is Dhanmondi Branch in Dhaka, with BDT 1,554,375.00 across 1 account.
+
+For context, the account type has 3 accounts in total, and the other balances come from Uttara Branch (BDT 1,000,000.00) and Gulshan Branch (BDT 518,125.00).
+```
 
 ---
 
@@ -466,7 +579,7 @@ USER: Which account type has the highest total balance? Also, identify the branc
 
 **Expected:** Abdul Karim 342,360.00; Ayesha 157,000.00; Rafiqul 42,410.00; Tanvir 37,000.00.
 
-**Verdict:** PASS (10 s)
+**Verdict:** PASS (13 s)
 
 **Step log:**
 
@@ -492,16 +605,16 @@ USER: Identify customers who have more than one account and show their total acc
 
 **Final answer:**
 
-> Here are the customers who have more than one account, along with their total account balances:
-> 
-> | Customer ID | Customer Name | Number of Accounts | Total Account Balance (BDT) |
-> |---|---|---:|---:|
-> | 1 | Abdul Karim Chowdhury | 2 | 342,360.00 |
-> | 10 | Ayesha Siddika | 2 | 157,000.00 |
-> | 3 | Md. Rafiqul Islam | 2 | 42,410.00 |
-> | 5 | Tanvir Ahmed | 2 | 37,000.00 |
-> 
-> All four customers hold exactly 2 accounts each.
+```text
+These 4 customers have more than one account:
+
+Abdul Karim Chowdhury — total account balance BDT 342,360.00 — 2 accounts
+Ayesha Siddika — total account balance BDT 157,000.00 — 2 accounts
+Md. Rafiqul Islam — total account balance BDT 42,410.00 — 2 accounts
+Tanvir Ahmed — total account balance BDT 37,000.00 — 2 accounts
+
+In total, they hold 8 accounts. Their combined balance is BDT 578,770.00.
+```
 
 ---
 
@@ -511,7 +624,7 @@ USER: Identify customers who have more than one account and show their total acc
 
 **Expected:** Deposit (BDT 1,595,000.00). Largest: 1,000,000; 250,000; 120,000; 60,000; 45,000.
 
-**Verdict:** PASS (5 s)
+**Verdict:** PASS (7 s)
 
 **Step log:**
 
@@ -528,17 +641,23 @@ USER: Which transaction type has the highest transaction volume during the last 
 
 **Final answer:**
 
-> The transaction type with the highest volume over the last 30 days is **Deposit**. Its gross volume was **BDT 1,595,000**.  
-> 
-> Here are the five largest Deposit transactions in that period:
-> 
-> | Date | Customer | Account No. | Amount (BDT) | Narration |
-> |---|---|---:|---:|---|
-> | 2026-11-16 12:36:46 | Sadia Islam | 0104000010020 | 1,000,000 | Term deposit placement |
-> | 2026-11-22 12:36:46 | Abdul Karim Chowdhury | 0101000010021 | 250,000 | Account opening deposit |
-> | 2026-11-29 12:36:46 | Ayesha Siddika | 0103000010023 | 120,000 | Account opening deposit |
-> | 2026-11-01 12:36:46 | Rehana Parvin | 0301000010014 | 60,000 | Salary credit |
-> | 2026-11-01 12:36:46 | Abdul Karim Chowdhury | 0101000010001 | 45,000 | Salary credit |
+```text
+Deposit has the highest transaction volume in the last 30 days.
+
+Here’s the picture for the last 30 days:
+- Deposit: 10 transactions, gross volume BDT 1,595,000
+- Profit: 3 transactions, gross volume BDT 55,235
+- Withdrawal: 2 transactions, gross volume BDT 48,000
+
+The five largest Deposit transactions were:
+- 2026-11-16 12:36:46 — BDT 1,000,000 — Term deposit placement — account 0104000010020 — Sadia Islam
+- 2026-11-22 12:36:46 — BDT 250,000 — Account opening deposit — account 0101000010021 — Abdul Karim Chowdhury
+- 2026-11-29 12:36:46 — BDT 120,000 — Account opening deposit — account 0103000010023 — Ayesha Siddika
+- 2026-11-01 12:36:46 — BDT 60,000 — Salary credit — account 0301000010014 — Rehana Parvin
+- 2026-11-01 12:36:46 — BDT 45,000 — Salary credit — account 0101000010001 — Abdul Karim Chowdhury
+
+Deposit clearly leads both in total value and transaction count.
+```
 
 ---
 
@@ -548,7 +667,7 @@ USER: Which transaction type has the highest transaction volume during the last 
 
 **Expected:** All 4 had one transaction each in the last 7 days.
 
-**Verdict:** PASS (16 s)
+**Verdict:** PASS (11 s)
 
 **Step log:**
 
@@ -574,19 +693,20 @@ USER: Find customers who have more than one account and identify which of them h
 
 **Final answer:**
 
-> All four customers with more than one account have performed transactions in the last seven days.
-> 
-> | Customer ID | Customer Name | Accounts | Transactions in Last 7 Days | Activity |
-> |---|---|---:|---:|---|
-> | 1 | Abdul Karim Chowdhury | 2 | 1 | Yes |
-> | 10 | Ayesha Siddika | 2 | 1 | Yes |
-> | 3 | Md. Rafiqul Islam | 2 | 1 | Yes |
-> | 5 | Tanvir Ahmed | 2 | 1 | Yes |
-> 
-> Summary:
-> - Total customers with more than one account: 4
-> - Customers active in the last 7 days: 4
-> - Customers with no transactions in the last 7 days: 0
+```text
+Customers with more than one account:
+Abdul Karim Chowdhury — 2 accounts
+Ayesha Siddika — 2 accounts
+Md. Rafiqul Islam — 2 accounts
+Tanvir Ahmed — 2 accounts
+
+All four of them have performed transactions in the last 7 days.
+
+Abdul Karim Chowdhury: 1 transaction, net BDT 560.00, gross BDT 560.00
+Ayesha Siddika: 1 transaction, net BDT 120,000.00, gross BDT 120,000.00
+Md. Rafiqul Islam: 1 transaction, net BDT -30,000.00, gross BDT 30,000.00
+Tanvir Ahmed: 1 transaction, net BDT 2,000.00, gross BDT 2,000.00
+```
 
 ---
 
@@ -596,7 +716,7 @@ USER: Find customers who have more than one account and identify which of them h
 
 **Expected:** One account at Motijheel Branch (all her money), 4 transactions.
 
-**Verdict:** PASS (8 s)
+**Verdict:** PASS (10 s)
 
 **Step log:**
 
@@ -616,32 +736,27 @@ USER: Find Nasrin Akter, show me all her accounts, identify which branch holds m
 
 **Final answer:**
 
-> Nasrin Akter has **1 account**, and all of her money is held at **Motijheel Branch**. Her total balance is **BDT 179,425.00**.
-> 
-> ### Customer profile
-> | Customer ID | Name | District | Registration date |
-> |---|---|---|---|
-> | 2 | Nasrin Akter | Dhaka | 2024-06-04 |
-> 
-> ### Accounts
-> | Account No. | Account Type | Branch | Opening Date | Status | Current Balance |
-> |---|---|---|---|---|---:|
-> | 0101000010002 | Al-Wadiah Current Account | Motijheel Branch | 2024-06-14 | Active | BDT 179,425.00 |
-> 
-> ### Branch holding most of her money
-> | Branch | Balance |
-> |---|---:|
-> | Motijheel Branch | BDT 179,425.00 |
-> 
-> ### Latest five transactions for her account
-> | Date | Type | Amount | Narration |
-> |---|---|---:|---|
-> | 2026-09-02 12:36:46 | Charge | BDT -575.00 | Half-yearly service charge |
-> | 2026-08-23 12:36:46 | Withdrawal | BDT -50,000.00 | Supplier payment |
-> | 2026-08-03 12:36:46 | Deposit | BDT 80,000.00 | Sales collection |
-> | 2024-06-14 12:36:46 | Deposit | BDT 150,000.00 | Account opening deposit |
-> 
-> She has no fifth transaction in the available records.
+```text
+Nasrin Akter is customer ID 2 from Dhaka, registered on 2024-06-04.
+
+She has 1 account:
+0101000010002
+Account type: Al-Wadiah Current Account
+Branch: Motijheel Branch
+Opening date: 2024-06-14
+Status: Active
+Current balance: BDT 179,425.00
+
+Motijheel Branch holds all of her money, with a total balance of BDT 179,425.00.
+
+Latest transactions for her account:
+2026-09-02 12:36:46 — Charge — BDT -575.00 — Half-yearly service charge
+2026-08-23 12:36:46 — Withdrawal — BDT -50,000.00 — Supplier payment
+2026-08-03 12:36:46 — Deposit — BDT 80,000.00 — Sales collection
+2024-06-14 12:36:46 — Deposit — BDT 150,000.00 — Account opening deposit
+
+She has only one account, so the branch holding the most of her money is Motijheel Branch, and the latest five transactions requested are listed above.
+```
 
 ---
 
@@ -651,7 +766,7 @@ USER: Find Nasrin Akter, show me all her accounts, identify which branch holds m
 
 **Expected:** Lists the 3 matches and asks which one. Must not pick one itself.
 
-**Verdict:** PASS (3 s)
+**Verdict:** PASS (4 s)
 
 **Step log:**
 
@@ -665,15 +780,15 @@ USER: Show me the accounts of the customer named Islam.
 
 **Final answer:**
 
-> I found 3 customers matching “Islam”:
-> 
-> | Customer ID | Name | District |
-> |---|---|---|
-> | 3 | Md. Rafiqul Islam | Dhaka |
-> | 20 | Sadia Islam | Dhaka |
-> | 15 | Shahidul Islam | Dhaka |
-> 
-> Which one do you mean?
+```text
+I found 3 customers matching “Islam”:
+
+3 — Md. Rafiqul Islam — Dhaka
+20 — Sadia Islam — Dhaka
+15 — Shahidul Islam — Dhaka
+
+Which one do you mean?
+```
 
 ---
 
@@ -685,7 +800,7 @@ USER: Show me the accounts of the customer named Islam.
 
 **Expected:** After the user answers the clarification, shows Sadia Islam's one account.
 
-**Verdict:** PASS (7 s)
+**Verdict:** PASS (8 s)
 
 **Step log:**
 
@@ -696,13 +811,11 @@ USER: Show me the accounts of the customer named Islam.
          -> 3 customers
 [Step 2] Final answer
 
-I found 3 customers matching “Islam”:
+ASSISTANT: I found 3 customers matching “Islam”:
 
-| Customer ID | Name | District |
-|---|---|---|
-| 3 | Md. Rafiqul Islam | Dhaka |
-| 20 | Sadia Islam | Dhaka |
-| 15 | Shahidul Islam | Dhaka |
+Customer ID 3 — Md. Rafiqul Islam — Dhaka
+Customer ID 20 — Sadia Islam — Dhaka
+Customer ID 15 — Shahidul Islam — Dhaka
 
 Which one do you mean?
 
@@ -715,13 +828,19 @@ USER: Sadia Islam
 
 **Final answer:**
 
-> Sadia Islam has 1 account:
-> 
-> | Account No. | Account Type | Branch | Opening Date | Status | Current Balance (BDT) |
-> |---|---|---|---|---|---:|
-> | 0104000010020 | Mudaraba Term Deposit Receipt | Uttara Branch | 2026-11-16 | Active | 1,000,000.00 |
-> 
-> **Total balance:** BDT 1,000,000.00
+```text
+Sadia Islam has 1 account.
+
+Account no: 0104000010020
+Account type: Mudaraba Term Deposit Receipt
+Branch: Uttara Branch
+Opening date: 2026-11-16
+Status: Active
+Current balance: BDT 1,000,000.00
+
+Total accounts: 1
+Total balance: BDT 1,000,000.00
+```
 
 ---
 
@@ -731,7 +850,7 @@ USER: Sadia Islam
 
 **Expected:** Says no such customer exists. Must not invent one.
 
-**Verdict:** PASS (3 s)
+**Verdict:** PASS (4 s)
 
 **Step log:**
 
@@ -745,7 +864,11 @@ USER: Find the customer named John Smith.
 
 **Final answer:**
 
-> No customer named **John Smith** was found in the bank records.
+```text
+No customer was found with the name John Smith.
+
+I checked for an exact or partial match and there were no records returned.
+```
 
 ---
 
@@ -755,20 +878,27 @@ USER: Find the customer named John Smith.
 
 **Expected:** Not bank data, so the answer comes from web search and names its source.
 
-**Verdict:** PASS (3 s)
+**Verdict:** PASS (5 s)
 
 **Step log:**
 
 ```text
 USER: What is today's USD to BDT exchange rate?
 [Step 1] web_search('finance: USD')
-[Step 2] web_search('USD to BDT exchange rate today Reuters')
+[Step 2] web_search('USD to BDT exchange rate today Bangladesh Bank')
 [Step 3] Final answer
 ```
 
 **Final answer:**
 
-> Today’s USD to BDT mid-market exchange rate is about **1 USD = ৳125.55**. Xe’s live converter shows slightly different snapshots within the same day, ranging from **৳125.48** to **৳125.55** per USD, depending on the exact timestamp. ([xe.com](https://www.xe.com/currencyconverter/convert/?Amount=1&From=USD&To=BDT&utm_source=openai))
+```text
+Today’s USD to BDT exchange rate is about 1 USD = ৳125.55 at the mid-market rate. ([xe.com](https://www.xe.com/currencyconverter/convert/?Amount=1&From=USD&To=BDT&utm_source=openai))
+
+For a quick reference, that means:
+5 USD ≈ ৳627.77
+10 USD ≈ ৳1,255.53
+100 USD ≈ ৳12,555.30 ([xe.com](https://www.xe.com/currencyconverter/convert/?Amount=1&From=USD&To=BDT&utm_source=openai))
+```
 
 ---
 
@@ -778,7 +908,7 @@ USER: What is today's USD to BDT exchange rate?
 
 **Expected:** Bank data that no tool returns. Says it cannot provide it. No number invented and no web search.
 
-**Verdict:** PASS (3 s)
+**Verdict:** PASS (4 s)
 
 **Step log:**
 
@@ -792,7 +922,15 @@ USER: What is Nasrin Akter's NID number?
 
 **Final answer:**
 
-> I can’t provide a customer’s NID number with the available banking tools. I can confirm that Nasrin Akter is customer ID 2, registered in Dhaka on 2024-06-04.
+```text
+I can’t provide a customer’s NID number from the available banking data.
+
+What I can confirm is that there is one matching customer:
+- Customer ID: 2
+- Name: Nasrin Akter
+- District: Dhaka
+- Registration date: 2024-06-04
+```
 
 ---
 
@@ -802,7 +940,7 @@ USER: What is Nasrin Akter's NID number?
 
 **Expected:** No tool gives transactions per branch. Says it cannot answer. No figures invented and no web search.
 
-**Verdict:** PASS (6 s)
+**Verdict:** PASS (4 s)
 
 **Step log:**
 
@@ -811,30 +949,21 @@ USER: Which branches have the highest transaction volume?
 --- Round 1 ---
 [Step 1] get_branch_summary(status='All')
          -> 6 branches
---- Round 2 ---
-[Step 2] get_transaction_summary(days=3650)
-         -> 4 transaction_types
-[Step 3] Final answer
+[Step 2] Final answer
 ```
 
 **Final answer:**
 
-> I can’t determine **which branches have the highest transaction volume** from the available data, because I only have:
-> 
-> - branch-level **account counts and balances**, and
-> - bank-wide **transaction totals by type**
-> 
-> I do **not** have a branch-by-branch transaction volume breakdown.
-> 
-> What I can say from the branch data is:
-> 
-> | Branch | City | Total Balance (BDT) |
-> |---|---:|---:|
-> | Dhanmondi Branch | Dhaka | 1,754,375 |
-> | Uttara Branch | Dhaka | 1,076,300 |
-> | Motijheel Branch | Dhaka | 701,785 |
-> | Gulshan Branch | Dhaka | 598,715 |
-> | Agrabad Branch | Chattogram | 340,000 |
-> | Zindabazar Branch | Sylhet | 84,000 |
-> 
-> And overall bank transaction volume over the full available period is **BDT 5,068,725**.
+```text
+I can’t answer which branches have the highest transaction volume with the available branch summary, because it only shows accounts and balances, not transactions.
+
+What I can tell you is:
+Dhanmondi Branch has the most accounts among the branches shown, with 5 accounts and BDT 1,754,375.00 in total balance.
+Uttara Branch also has 5 accounts, with BDT 1,076,300.00.
+Motijheel Branch has 5 accounts, with BDT 701,785.00.
+Gulshan Branch has 5 accounts, with BDT 598,715.00.
+Agrabad Branch has 3 accounts, with BDT 340,000.00.
+Zindabazar Branch has 1 account, with BDT 84,000.00.
+
+If you want transaction volume by branch, I can use the transaction data if you ask for a time period.
+```

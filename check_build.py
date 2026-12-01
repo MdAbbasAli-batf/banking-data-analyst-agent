@@ -161,7 +161,7 @@ for label, r in [
     ("find_customer_by_name('John Smith')", T.find_customer_by_name("John Smith")),
     ("get_customer_accounts(999)", T.get_customer_accounts(999)),
     ("get_customer_transaction_summary(2, 30)", T.get_customer_transaction_summary(2, 30)),
-    ("get_recent_transactions('9999999999999', 30)", T.get_recent_transactions("9999999999999", 30)),
+    ("get_recent_transactions(a real account, 1 day)", T.get_recent_transactions("0101000010002", 1)),
     ("get_branch_account_type_summary(99)", T.get_branch_account_type_summary(99)),
     ("get_branch_summary_by_account_type(99)", T.get_branch_summary_by_account_type(99)),
     ("get_customers_with_multiple_accounts(10)", T.get_customers_with_multiple_accounts(10)),
@@ -185,6 +185,7 @@ check("name = 'x' (too short)", rejects(T.find_customer_by_name, "x"))
 check("limit = 1000", rejects(T.get_recent_transactions, "0101000010002", 30, 1000))
 check("txn_type = 'Refund'", rejects(T.get_largest_transactions, 30, "Refund", 5))
 check("min_accounts = 1", rejects(T.get_customers_with_multiple_accounts, 1))
+check("account_no that does not exist ('001')", rejects(T.get_recent_transactions, "001", 30))
 
 r = T.find_customer_by_name("x' OR '1'='1")
 check("A quote in a name is treated as text, not SQL (no match)", r["count"] == 0, r)

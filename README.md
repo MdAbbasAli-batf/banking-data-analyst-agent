@@ -43,7 +43,7 @@ All commands below are run from this folder (`class-5/practice/bank_agent`). `py
    ```bash
    python check_build.py
    ```
-   Expect `60 passed, 0 failed`.
+   Expect `61 passed, 0 failed`.
 
 ## Ask questions
 
@@ -69,17 +69,24 @@ USER: Show me all accounts belonging to Nasrin Akter.
          -> 1 accounts
 [Step 3] Final answer
 
-Nasrin Akter has **1 account** with a total balance of **BDT 179,425.00**.
+ASSISTANT: Nasrin Akter has 1 account.
 
-| Account No. | Account Type | Branch | Opening Date | Status | Current Balance |
-|---|---|---|---|---|---:|
-| 0101000010002 | Al-Wadiah Current Account | Motijheel Branch | 2024-06-14 | Active | BDT 179,425.00 |
+Account number: 0101000010002
+Account type: Al-Wadiah Current Account
+Branch: Motijheel Branch
+Opening date: 2024-06-14
+Status: Active
+Current balance: BDT 179,425.00
+
+Total across all her accounts: BDT 179,425.00
 ```
 
-The agent chose both tools itself: the first to turn the name into a customer id, the second to list that customer's accounts.
+The agent chose both tools itself: the first to turn the name into a customer id, the second to list that customer's accounts. Then the model wrote the reply from those results.
 
 How to read the log:
 
+- **`->`**: what the tool returned. That result is sent back to the model.
+- **`ASSISTANT:`**: the model's reply, written from the tool results. The tools return data; the model writes the sentences.
 - **Step**: one tool call, or the final answer.
 - **Round**: one model reply that asks for tools. A round can hold several steps.
 - The agent stops asking for tools after **8 rounds**. It then gives the best answer it can from what it has and says what is missing.
@@ -105,8 +112,9 @@ How to read the log:
 | `python run_tests.py` | Asks the agent all 23 test questions, one by one, and writes `test_results.md`. | Yes |
 | `python run_tests.py S5 B4` | Runs only the named questions and prints them. | Yes |
 | `python run_tests.py S5 --out part.md` | Runs the named questions and writes them to a file. | Yes |
+| `bash ../research/repeat_runs.sh 4` | Runs every question 4 times and counts the passes. Use it after changing the instructions or a tool description. | Yes |
 
-In `test_results.md`, **PASS** means the right tools were used, web search was used only where it should be, the round limit was not reached, and the expected facts are in the answer. **CHECK** means a person should look at that answer.
+In `test_results.md`, **PASS** means the right tools were used, web search was used only where it should be, the round limit was not reached, the expected facts are in the answer, and where the right answer is "none" or "I cannot", the answer says so. **CHECK** means a person should look at that answer.
 
 To test the other tool-call setting without editing `.env`, set it for one command:
 
@@ -129,8 +137,8 @@ Saved results from 2026-12-01:
 `agent.py` does this for every question:
 
 1. Send the conversation and the list of tools to the model.
-2. If the model asks for tools, run each one, send the results back, and go to step 1.
-3. If the model answers without asking for a tool, print the answer and stop.
+2. If the model asks for tools, run each one, add the results to the conversation, and go to step 1. This is how every tool result reaches the model.
+3. If the model answers without asking for a tool, that is the final reply: a friendly, conversational answer written from the tool results. Print it and stop.
 4. After 8 rounds of tools, ask once more with tools switched off and print that answer.
 
 Nothing in the code or the instructions says which tools to use for which question. The model works that out from the tool descriptions.
@@ -170,6 +178,12 @@ Nothing in the code or the instructions says which tools to use for which questi
 Two amounts appear in the transaction tools. `gross_volume` counts every amount as positive: it is the total value transacted. `net_amount` is money in minus money out.
 
 "Last N days" counts whole calendar days back from today, the same way the course script's own check does.
+
+### The answer style
+
+The "Final answer" rules in `agent.py` ask for the direct answer first, then a short explanation in warm, plain language. The reply is plain text, because a terminal shows Markdown tables as raw `|---|` lines.
+
+One lesson from testing: the stronger wording of the class examples ("friendly, helpful and conversational") made this model stop early on one multi-step scenario in about a third of its runs. The lighter wording used here did not. `TEST_REPORT.md`, section 6, has the measurements.
 
 ### Where an answer comes from
 

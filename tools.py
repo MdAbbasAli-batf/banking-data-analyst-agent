@@ -19,6 +19,13 @@ MAX_DAYS = 3650
 MAX_LIMIT = 50
 MAX_ID = 2147483647     # largest SQL Server INT
 
+# Stated inside the balance summaries, so the model does not read more into
+# a result than it holds
+BALANCES_ONLY = (
+    "Accounts and balances only. This result holds no transactions and "
+    "says nothing about transaction volume."
+)
+
 
 def _number(value, name, low, high):
     """Return value if it is a whole number from low to high."""
@@ -152,7 +159,10 @@ def get_account_type_summary(status="All"):
         ORDER BY total_balance DESC
     """, (status, status))
 
-    return _listing("account_types", rows, "No accounts found with this status.", status=status)
+    return _listing(
+        "account_types", rows, "No accounts found with this status.",
+        status=status, scope=BALANCES_ONLY,
+    )
 
 
 # Tool 6: Accounts and balances per branch
@@ -169,7 +179,10 @@ def get_branch_summary(status="All"):
         ORDER BY number_of_accounts DESC, total_balance DESC
     """, (status, status))
 
-    return _listing("branches", rows, "No accounts found with this status.", status=status)
+    return _listing(
+        "branches", rows, "No accounts found with this status.",
+        status=status, scope=BALANCES_ONLY,
+    )
 
 
 # Tool 7: Account types inside one branch
@@ -192,7 +205,7 @@ def get_branch_account_type_summary(branch_id, status="All"):
     return _listing(
         "account_types", rows,
         "No accounts found for this branch_id and status. Check the id with get_branch_summary.",
-        branch_id=branch_id, status=status,
+        branch_id=branch_id, status=status, scope=BALANCES_ONLY,
     )
 
 
@@ -235,9 +248,19 @@ def get_recent_transactions(account_no, days, limit=5):
         ORDER BY x.TxnDate DESC
     """, (limit, account_no, -days))
 
+    # Nothing found: tell an unknown account apart from a quiet one
+    if not rows and not run_query(
+        "SELECT AccountId AS account_id FROM dbo.Accounts WHERE AccountNo = %s",
+        (account_no,),
+    ):
+        raise ValueError(
+            "No account has this account number. "
+            "Get account numbers from get_customer_accounts."
+        )
+
     return _listing(
         "transactions", rows,
-        "No transactions found for this account number in this period.",
+        "This account has no transactions in this period.",
         account_no=account_no, days=days,
     )
 
@@ -257,7 +280,10 @@ def get_transaction_summary(days):
 
     return _listing(
         "transaction_types", rows, "No transactions found in this period.",
-        days=days, **_transaction_totals(rows),
+        days=days,
+        scope="All customers together. This result cannot show which customer "
+              "transacted. For one customer, call get_customer_transaction_summary.",
+        **_transaction_totals(rows),
     )
 
 
@@ -278,7 +304,7 @@ def get_branch_summary_by_account_type(account_type_id):
     return _listing(
         "branches", rows,
         "No accounts found for this account_type_id. Check the id with get_account_type_summary.",
-        account_type_id=account_type_id,
+        account_type_id=account_type_id, scope=BALANCES_ONLY,
     )
 
 
@@ -471,8 +497,11 @@ tools = [
 
     _definition(
         "get_transaction_summary",
-        "Summarize all of the bank's transactions over the last N days, per "
-        "transaction type, with overall totals. " + AMOUNTS_NOTE,
+        "Get the bank's overall transaction totals for the last N days, per "
+        "transaction type: number of transactions, net amount and gross "
+        "volume. Use it for the bank's total transaction volume and to "
+        "compare transaction types. For one customer's transactions, use "
+        "get_customer_transaction_summary instead. " + AMOUNTS_NOTE,
         {"days": DAYS},
     ),
 
