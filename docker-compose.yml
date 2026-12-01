@@ -1,0 +1,22 @@
+# Local SQL Server for the BankDemo database.
+# The ${...} values come from the .env file in this folder.
+# Do not add "env_file: .env" here: that would copy OPENAI_API_KEY into the container.
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64          # SQL Server has no ARM build; Docker Desktop emulates it
+    container_name: bankdemo-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+      DB_USER: ${DB_USER:?set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-1433}:1433"   # this machine only, not the network
+    volumes:
+      - bankdemo-data:/var/opt/mssql
+
+volumes:
+  bankdemo-data:
