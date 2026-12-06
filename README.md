@@ -165,7 +165,9 @@ Your prompt now starts with `(.venv)`. Run the activate line again whenever you 
 cp .env.example .env
 ```
 
-Open `.env` in an editor (`nano .env` on a Mac, `notepad .env` on Windows) and set three values:
+Open `.env` in an editor (`nano .env` on a Mac, `notepad .env` on Windows) and set three values.
+
+The two database passwords do not come from anywhere: nobody sends them to you and no script prints them. You invent them now, before the database exists. In step 4 the setup script reads them from `.env` and creates the database with them. The agent later reads the same file, so the two always match and there is nothing to copy afterwards.
 
 - `MSSQL_SA_PASSWORD` and `DB_PASSWORD`: two different passwords that you make up. Each needs at least 12 characters, letters and digits only, with an upper-case letter, a lower-case letter and a digit. This command prints one that fits; run it twice:
   ```bash
@@ -189,7 +191,7 @@ Windows:
 .\scripts\setup_db.ps1
 ```
 
-It starts the container, runs [database/BankDemo_Setup.sql](database/BankDemo_Setup.sql) unchanged, and creates the read-only login the agent uses. The last lines are:
+It starts the container with the admin password from your `.env`, runs [database/BankDemo_Setup.sql](database/BankDemo_Setup.sql) unchanged, and creates the read-only login the agent uses, with the `DB_PASSWORD` from your `.env`. The last lines are:
 
 ```text
 [4/5] Loading BankDemo from the course script
