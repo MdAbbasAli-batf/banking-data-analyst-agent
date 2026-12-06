@@ -1,4 +1,9 @@
+"""The Banking Data Analyst agent.
 
+Holds the system instructions, the agent loop, the step log and the chat prompt.
+
+    python agent.py
+"""
 import os
 import json
 
@@ -27,7 +32,7 @@ MODEL = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
 MAX_TOOL_ROUNDS = 8
 
 # true  = the model may request several tools in one round
-# false = one tool call per round, as in class 4
+# false = one tool call per round (the basic agent loop)
 PARALLEL_TOOL_CALLS = os.getenv("PARALLEL_TOOL_CALLS", "true").strip().lower() == "true"
 
 # The 13 database tools, plus OpenAI's built-in web search.

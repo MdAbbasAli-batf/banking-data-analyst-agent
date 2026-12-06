@@ -1,2 +1,16 @@
+# Secrets: your real settings. Only .env.example belongs in the repository.
 .env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

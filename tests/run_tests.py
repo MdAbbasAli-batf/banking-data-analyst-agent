@@ -1,24 +1,29 @@
 """Runs the test questions one by one and writes a results file.
 
-    python run_tests.py                     all questions -> test_results.md
-    python run_tests.py S5 B3               only these, printed, nothing written
-    python run_tests.py S5 --out part.md    only these, written to part.md
+    python tests/run_tests.py                     all questions -> tests/results/test_results.md
+    python tests/run_tests.py S5 B3               only these, printed, nothing written
+    python tests/run_tests.py S5 --out part.md    only these, written to part.md
 
 Each question starts a fresh conversation. The automatic verdict checks which
 tools were used and that key facts appear in the answer. PASS means those
 checks held; CHECK means a person should look at that answer.
 
-The expected facts assume a freshly loaded database (run setup_db.sh first).
+The expected facts assume a freshly loaded database (run scripts/setup_db.sh first).
 """
 import argparse
 import contextlib
 import io
-import os
+import sys
 import time
 from datetime import datetime
+from pathlib import Path
 
-import agent
-from tools import available_functions
+# The agent's modules (agent.py, tools.py, db.py) are in the project root, one
+# folder up. This lets the script run from any folder.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import agent                               # noqa: E402
+from tools import available_functions      # noqa: E402
 
 DATABASE_TOOLS = list(available_functions)
 
@@ -386,11 +391,12 @@ if __name__ == "__main__":
         print(f"{result['test']['id']:<5} {result['verdict']:<6} "
               f"rounds={result['rounds']} tools={tools_summary(result['called'])}")
 
-    # A full run writes test_results.md beside this script.
+    # A full run writes results/test_results.md beside this script.
     # A partial run writes only when --out is given.
-    default_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_results.md")
+    default_file = Path(__file__).resolve().parent / "results" / "test_results.md"
     out_file = options.out or (None if wanted else default_file)
     if out_file:
+        Path(out_file).parent.mkdir(parents=True, exist_ok=True)
         with open(out_file, "w", encoding="utf-8") as file:
             file.write(build_report(results))
         print(f"\nWritten to {out_file}")

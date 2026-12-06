@@ -357,7 +357,7 @@ def get_largest_transactions(days, txn_type, limit=5):
 # ==========================================
 
 def _definition(name, description, properties):
-    """One function definition in the class-4 format, with strict mode on.
+    """One function definition in the OpenAI Responses API format, with strict mode on.
 
     Strict mode needs every parameter listed in "required", so each
     description says which value to pass when the user gives none.

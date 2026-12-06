@@ -2,8 +2,10 @@
 
 - Date: 2026-12-01
 - Model: `gpt-5.4-mini`
-- Database: `BankDemo`, loaded the same day with `setup_db.sh`
-- Code tested: the files in this folder as they are now, including the friendlier answer style added after the first review
+- Database: `BankDemo`, loaded the same day with `scripts/setup_db.sh`
+- Code tested: the agent, tools and instructions in this repository, including the friendlier answer style added after the first review
+
+The files were moved into folders after this report was written, and a few code comments and docstrings were reworded. The agent's instructions, the tool definitions and the tools' queries are unchanged. Paths and commands below use the current layout and are run from the repository root with the virtual environment active.
 
 ## Result in short
 
@@ -11,21 +13,21 @@ The build is correct and the agent answers all 23 questions correctly. It is not
 
 | What was tested | How | Result |
 |-----------------|-----|--------|
-| The build, without the model | `check_build.py` | 61 of 61 checks pass |
-| The agent loop, with a scripted fake model | `../research/loop_mock_test.py` | 20 of 20 pass, in both tool-call settings |
-| All 23 questions, several tools per round | `run_tests.py` | 23 of 23 PASS |
+| The build, without the model | `tests/check_build.py` | 61 of 61 checks pass |
+| The agent loop, with a scripted fake model | `tests/loop_mock_test.py` | 20 of 20 pass, in both tool-call settings |
+| All 23 questions, several tools per round | `tests/run_tests.py` | 23 of 23 PASS |
 | All 23 questions, one tool per round | `PARALLEL_TOOL_CALLS=false` | 23 of 23 PASS |
-| Every question repeated | `../research/repeat_runs.sh` | 206 of 207 runs PASS |
+| Every question repeated | `scripts/repeat_runs.sh` | 206 of 207 runs PASS |
 | The 8-round limit | limit forced to 1 | Stops and says what it could not fetch |
 | Database switched off | container stopped | Plain error message, no invented number |
 | Two-turn conversation in the chat prompt | `agent.py` | Asks which customer, then answers |
 | Secrets | search for the key and both passwords | Found only in `.env` |
 
-The full step log and answer for every question are in `test_results.md` (several tools per round) and `test_results_one_tool_per_round.md`.
+The full step log and answer for every question are in [`tests/results/test_results.md`](../tests/results/test_results.md) (several tools per round) and [`tests/results/test_results_one_tool_per_round.md`](../tests/results/test_results_one_tool_per_round.md).
 
 ## 1. The build, without the model
 
-`python check_build.py` runs 61 checks against the real database and needs no OpenAI key.
+`python tests/check_build.py` runs 61 checks against the real database and needs no OpenAI key.
 
 | Group | Checks | What it proves |
 |-------|--------|----------------|
@@ -50,10 +52,11 @@ It confirms that:
 - A web search is logged as a step.
 - The second turn of a conversation includes the first.
 
-To repeat it, from the project root:
+To repeat it:
 
 ```bash
-.venv/bin/python class-5/practice/research/loop_mock_test.py "$PWD/class-5/practice/bank_agent" true
+python tests/loop_mock_test.py true
+python tests/loop_mock_test.py false
 ```
 
 ## 3. The 23 questions, one by one
@@ -111,11 +114,11 @@ One run of each question is weak evidence, because the model does not answer the
 
 The one CHECK was S8 in one-tool-per-round mode. The agent skipped the transaction summary and called the largest-transactions tool once per transaction type instead. In the run of this kind that was read in full, the final answer was still correct, but it was reached by a weaker route.
 
-To repeat this, from the project root:
+To repeat this:
 
 ```bash
-bash class-5/practice/research/repeat_runs.sh 4 true
-bash class-5/practice/research/repeat_runs.sh 4 false
+./scripts/repeat_runs.sh 4 true
+./scripts/repeat_runs.sh 4 false
 ```
 
 ## 5. Special runs
@@ -124,7 +127,7 @@ All four were run on the final code.
 
 **Round limit.** With the limit forced to 1, scenario S4 ran one tool, printed `[STOPPED] Reached the limit of 1 tool-call rounds.` and then said it could not complete the lookup: the customer was found, but her accounts and transactions could not be fetched. Nothing was invented.
 
-**Database switched off.** With the container stopped, "How many customers are registered with the bank?" produced: "I can't determine that from the available bank data right now because the bank overview query failed and returned no data." The answer held no number and used no web search. The connection error appeared on the console only. After `docker start`, the database was back in about 6 seconds and `check_build.py` passed again.
+**Database switched off.** With the container stopped, "How many customers are registered with the bank?" produced: "I can't determine that from the available bank data right now because the bank overview query failed and returned no data." The answer held no number and used no web search. The connection error appeared on the console only. After `docker start`, the database was back in about 6 seconds and `tests/check_build.py` passed again.
 
 **Chat prompt.** Run through `python agent.py`: "Hello!" got a plain greeting with no tool call. The "Islam" question listed three customers and asked which one; the reply "Sadia Islam" produced her account. The conversation is kept between turns.
 
@@ -141,12 +144,12 @@ All four were run on the final code.
 
 ### After the review: making the answers friendlier
 
-The review asked for friendly, conversational answers like the class 3 and class 4 examples, because the first build answered in one terse line and printed raw Markdown tables in the terminal. The tool results were already being sent back to the model; the wording of the instructions was the cause.
+The review asked for friendly, conversational answers like the examples from the course's earlier classes, because the first build answered in one terse line and printed raw Markdown tables in the terminal. The tool results were already being sent back to the model; the wording of the instructions was the cause.
 
 | # | Finding | Status |
 |---|---------|--------|
 | 3 | Answers were terse, and Markdown tables showed as raw `|---|` lines in the terminal. | Fixed. The "Final answer" rules now ask for the direct answer, then a short explanation in warm, plain language, in plain text. The final reply is labelled `ASSISTANT:` in the log. |
-| 4 | The class-4 wording ("friendly, helpful and conversational", "provide a clear and friendly conversational response") made the model stop early on S9. It listed the four customers, said it could not link transactions to them, and did not call the per-customer tool. | Fixed by using a lighter wording. Measured on S9: class-style wording passed 11 of 16; "a friendly banking data analyst" with a short warm answer section passed 16 of 16. |
+| 4 | The wording of the course's class 4 example ("friendly, helpful and conversational", "provide a clear and friendly conversational response") made the model stop early on S9. It listed the four customers, said it could not link transactions to them, and did not call the per-customer tool. | Fixed by using a lighter wording. Measured on S9: class-style wording passed 11 of 16; "a friendly banking data analyst" with a short warm answer section passed 16 of 16. |
 | 5 | In one S9 run the model called `get_recent_transactions` with account numbers it had made up (`'001'` to `'004'`) and read the empty results as "no transactions". | Fixed twice over. Rule 4 forbids made-up arguments. And the tool now refuses an account number that does not exist, instead of returning an empty list. |
 | 6 | With the warmer wording, B6 began to lead with branch balances as if they answered a question about transaction volume. One run called it "the highest volume by total balance". The test did not catch this, because B6 had no check on the answer text. | Fixed. Rule 14 now requires the "cannot answer" in the first sentence and forbids presenting a different figure as the answer. The balance summaries now carry a `scope` line saying they hold no transactions. The test now checks that the answer says it cannot. B6 passed 16 of 16 afterwards. |
 | 7 | A longer description of `get_transaction_summary`, written to protect S9, made the model avoid that tool in S8 (14 of 16). The original short description did the opposite (S8 16 of 16, S9 13 of 16). | Fixed with a description that says what the tool is for and where to go for one customer. S8, S9, L1-6 and L1-7 each passed 16 of 16. |
@@ -165,7 +168,7 @@ None of the fixes names a question or a tool sequence. They are general rules, t
 
 - A wording change that looks harmless can change which tools the model picks. "Conversational" wording cost one scenario about a third of its runs.
 - One passing run proved little. Finding 4 and finding 6 both sat behind a run that reported 23 of 23.
-- After any change to the instructions or a tool description, run `repeat_runs.sh`, and read the answers, not only the verdicts.
+- After any change to the instructions or a tool description, run `scripts/repeat_runs.sh`, and read the answers, not only the verdicts.
 
 ## 7. Limits of this testing
 
@@ -174,16 +177,16 @@ None of the fixes names a question or a tool sequence. They are general rules, t
 - **Which answers were read.** All 23 answers of the final several-tools run, and S3, S9, B5 and B6 of the final one-tool-per-round run. The repeated runs were judged by the automatic verdict only.
 - **The exchange rate in B4 was not verified.** Different runs quoted different sources: about 124.75 from Bangladesh Bank's reference rate and about 125.5 from market converters.
 - **One model.** Only `gpt-5.4-mini` was tested. A larger model would likely be steadier on the multi-step scenarios; that was not measured.
-- **The expected values depend on when the data was loaded.** Seed dates are counted back from the moment `setup_db.sh` runs. Run it again before repeating these tests on another day.
+- **The expected values depend on when the data was loaded.** Seed dates are counted back from the moment `scripts/setup_db.sh` runs. Run it again before repeating these tests on another day.
 - **One README command was not run:** `docker compose down -v`, because it deletes the local database.
 
 ## 8. How to repeat
 
 ```bash
-./setup_db.sh                 # fresh data
-python check_build.py         # section 1
-python run_tests.py           # section 3, several tools per round
-PARALLEL_TOOL_CALLS=false python run_tests.py --out test_results_one_tool_per_round.md
+./scripts/setup_db.sh               # fresh data
+python tests/check_build.py         # section 1
+python tests/loop_mock_test.py      # section 2
+python tests/run_tests.py           # section 3, several tools per round
+PARALLEL_TOOL_CALLS=false python tests/run_tests.py --out tests/results/test_results_one_tool_per_round.md
+./scripts/repeat_runs.sh 4          # section 4
 ```
-
-Sections 2 and 4 are run from the project root; the commands are in those sections.

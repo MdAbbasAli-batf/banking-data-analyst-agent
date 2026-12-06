@@ -1,20 +1,27 @@
 """Checks the build without calling the model (no OpenAI key needed).
 
-Run it after setup_db.sh:   python check_build.py
+Run it after scripts/setup_db.sh:
+
+    python tests/check_build.py
 
 It checks the database connection, that the login is read-only, every tool
 against the seed data, empty results, input validation, and that the tool
 definitions match the tool functions.
 
 The expected numbers assume a freshly loaded database. If "last 30 days"
-checks fail some days after setup, run setup_db.sh again.
+checks fail some days after setup, run scripts/setup_db.sh again.
 """
 import inspect
 import json
 import sys
+from pathlib import Path
 
-import tools as T
-from db import run_query
+# The agent's modules (agent.py, tools.py, db.py) are in the project root, one
+# folder up. This lets the script run from any folder.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import tools as T              # noqa: E402
+from db import run_query       # noqa: E402
 
 results = {"PASS": 0, "FAIL": 0}
 
@@ -52,7 +59,7 @@ try:
     rows = run_query("SELECT COUNT(*) AS n FROM dbo.Customers")
 except Exception as error:
     print("[FAIL] Cannot reach the database:", str(error)[:200])
-    print("Start it with ./setup_db.sh and check the DB_ values in .env.")
+    print("Start it with ./scripts/setup_db.sh and check the DB_ values in .env.")
     sys.exit(1)
 
 check("Connects and reads (20 customers)", rows == [{"n": 20}], rows)

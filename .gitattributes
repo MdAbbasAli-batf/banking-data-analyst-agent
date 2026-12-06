@@ -1,0 +1,6 @@
+# Check out every text file with LF line endings on every platform.
+# Git on Windows would otherwise convert them to CRLF, and the shell scripts
+# that run in bash and inside the Linux container would stop working.
+* text=auto eol=lf
+
+*.pdf binary
